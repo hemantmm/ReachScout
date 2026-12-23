@@ -5,13 +5,14 @@ import {
   GitBranch,
   Globe,
   Mail,
+  Send,
   Server,
   ShieldAlert,
   Sparkles,
   Users
 } from 'lucide-react';
 
-export function CompanyOverviewCard({ company, domainInfra, patternInfo, stats }) {
+export function CompanyOverviewCard({ company, domainInfra, patternInfo, stats, onDraftColdEmail }) {
   if (!company) return null;
 
   return (
@@ -50,6 +51,16 @@ export function CompanyOverviewCard({ company, domainInfra, patternInfo, stats }
                   <GitBranch className="h-3 w-3" />
                   github.com/{company.githubOrg || company.social.githubOrgs[0]}
                 </a>
+              )}
+              {onDraftColdEmail && (
+                <button
+                  type="button"
+                  onClick={onDraftColdEmail}
+                  className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-orange-700 transition hover:bg-orange-100"
+                >
+                  <Send className="h-3 w-3" />
+                  Draft Cold Email
+                </button>
               )}
             </div>
 

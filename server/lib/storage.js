@@ -16,6 +16,17 @@ export function createStorage(dataDir = DEFAULT_DATA_DIR) {
       githubToken: '',
       enableSmtpProbe: false,
       maxCrawlPages: 18
+    },
+    coldEmailProfile: {
+      name: '',
+      currentRole: '',
+      targetRole: '',
+      experience: '',
+      skills: '',
+      proof: '',
+      portfolioUrl: '',
+      githubUrl: '',
+      location: ''
     }
   };
 
@@ -28,7 +39,8 @@ export function createStorage(dataDir = DEFAULT_DATA_DIR) {
       return {
         history: Array.isArray(parsed.history) ? parsed.history : [],
         savedLeads: Array.isArray(parsed.savedLeads) ? parsed.savedLeads : [],
-        settings: { ...defaultState.settings, ...(parsed.settings || {}) }
+        settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+        coldEmailProfile: { ...defaultState.coldEmailProfile, ...(parsed.coldEmailProfile || {}) }
       };
     } catch {
       return structuredClone(defaultState);
@@ -119,6 +131,35 @@ export function createStorage(dataDir = DEFAULT_DATA_DIR) {
             ? { maxCrawlPages: Math.max(5, Math.min(35, patch.maxCrawlPages)) }
             : {})
         };
+        return state;
+      });
+    },
+
+    async getColdEmailProfile() {
+      const state = await readState();
+      return state.coldEmailProfile;
+    },
+
+    async updateColdEmailProfile(patch = {}) {
+      const allowedKeys = [
+        'name',
+        'currentRole',
+        'targetRole',
+        'experience',
+        'skills',
+        'proof',
+        'portfolioUrl',
+        'githubUrl',
+        'location'
+      ];
+      return updateState((state) => {
+        const next = { ...state.coldEmailProfile };
+        for (const key of allowedKeys) {
+          if (typeof patch[key] === 'string') {
+            next[key] = patch[key].trim().slice(0, 500);
+          }
+        }
+        state.coldEmailProfile = next;
         return state;
       });
     }

@@ -1,10 +1,11 @@
 import React from 'react';
-import { Bookmark, CheckCircle2, MailSearch, Rocket, Search, Settings, ShieldCheck } from 'lucide-react';
+import { Bookmark, CheckCircle2, MailSearch, Rocket, Search, Send, Settings, ShieldCheck } from 'lucide-react';
 
 export function Navbar({ activeTab, onTabChange, savedCount, historyCount, onOpenSettings }) {
   const tabs = [
     { id: 'domain', label: 'Company Search', icon: Search },
     { id: 'startups', label: 'Startups', icon: Rocket },
+    { id: 'cemail', label: 'Cold Emails', icon: Send },
     { id: 'finder', label: 'Email Finder', icon: MailSearch },
     { id: 'verifier', label: 'Verifier', icon: ShieldCheck },
     { id: 'saved', label: 'Saved & History', icon: Bookmark, badge: savedCount + historyCount }

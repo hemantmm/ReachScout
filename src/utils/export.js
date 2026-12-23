@@ -116,6 +116,47 @@ export function exportCompaniesToJson(companies, filterMeta = null, filenamePref
   downloadFile(`${filenamePrefix}.json`, JSON.stringify(payload, null, 2), 'application/json');
 }
 
+export function exportColdEmailsToCsv(items, filenamePrefix = 'open-hunter-cold-emails') {
+  const headers = [
+    'Company Name',
+    'Domain',
+    'Growth Stage',
+    'Industry',
+    'Location',
+    'Recipient Name',
+    'Recipient Email',
+    'Template Angle',
+    'Subject',
+    'Email Body'
+  ];
+
+  const rows = items.map((item) => [
+    item.company?.name || '',
+    item.company?.domain || '',
+    item.company?.stageLabel || item.company?.stage || '',
+    item.company?.industry || '',
+    item.company?.city && item.company?.state ? `${item.company.city}, ${item.company.state}` : '',
+    item.recipient?.recipientName || '',
+    item.recipient?.recipientEmail || '',
+    item.template?.templateName || '',
+    item.template?.subject || '',
+    item.template?.body || ''
+  ]);
+
+  const csv = [headers, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n');
+  downloadFile(`${filenamePrefix}.csv`, csv, 'text/csv;charset=utf-8;');
+}
+
+export function exportColdEmailsToJson(items, meta = null, filenamePrefix = 'open-hunter-cold-emails') {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    meta,
+    count: items.length,
+    items
+  };
+  downloadFile(`${filenamePrefix}.json`, JSON.stringify(payload, null, 2), 'application/json');
+}
+
 export function formatRelativeTime(isoString) {
   if (!isoString) return '';
   const diffMs = Date.now() - new Date(isoString).getTime();

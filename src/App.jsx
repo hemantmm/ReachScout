@@ -9,10 +9,12 @@ import { EmailVerifierView } from './components/EmailVerifierView.jsx';
 import { HistoryAndListsView } from './components/HistoryAndListsView.jsx';
 import { SettingsModal } from './components/SettingsModal.jsx';
 import { StartupDirectoryView } from './components/StartupDirectoryView.jsx';
+import { ColdEmailView } from './components/ColdEmailView.jsx';
 
 const TAB_TO_PATH = {
   domain: '/',
   startups: '/startups',
+  cemail: '/cemail',
   finder: '/finder',
   verifier: '/verifier',
   saved: '/saved'
@@ -21,6 +23,7 @@ const TAB_TO_PATH = {
 function getTabFromPathname(pathname = '/') {
   const normalized = (pathname || '/').replace(/\/+$/, '') || '/';
   if (normalized === '/startups') return 'startups';
+  if (normalized === '/cemail') return 'cemail';
   if (normalized === '/finder') return 'finder';
   if (normalized === '/verifier') return 'verifier';
   if (normalized === '/saved') return 'saved';
@@ -29,6 +32,7 @@ function getTabFromPathname(pathname = '/') {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState(() => getTabFromPathname(window.location.pathname));
+  const [coldEmailCompany, setColdEmailCompany] = useState(null);
   const [query, setQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [stageMessage, setStageMessage] = useState('');
@@ -212,6 +216,11 @@ export default function App() {
     navigateToTab('domain');
   }
 
+  function handleOpenColdEmail(company) {
+    setColdEmailCompany(company);
+    navigateToTab('cemail');
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar
@@ -253,6 +262,7 @@ export default function App() {
                 domainInfra={result.domainInfra}
                 patternInfo={result.patternInfo}
                 stats={result.stats}
+                onDraftColdEmail={() => handleOpenColdEmail(result.company)}
               />
             )}
 
@@ -270,6 +280,14 @@ export default function App() {
 
       {activeTab === 'startups' && (
         <StartupDirectoryView
+          onDiscoverCompany={(company) => startDiscovery(company.name, company.domain || '')}
+          onDraftColdEmail={handleOpenColdEmail}
+        />
+      )}
+
+      {activeTab === 'cemail' && (
+        <ColdEmailView
+          initialCompany={coldEmailCompany}
           onDiscoverCompany={(company) => startDiscovery(company.name, company.domain || '')}
         />
       )}

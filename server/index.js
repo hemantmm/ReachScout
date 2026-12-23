@@ -8,6 +8,11 @@ import { findPersonEmail, runCompanyDiscovery } from './lib/orchestrator.js';
 import { verifySingleEmail } from './lib/verifier.js';
 import { createStorage } from './lib/storage.js';
 import { queryUsCompanies } from './lib/startups.js';
+import {
+  generateCompanyColdEmails,
+  inspectCompanyForColdEmail,
+  searchColdEmailsGlobal
+} from './lib/coldEmail.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -50,6 +55,69 @@ app.get('/api/startups', async (req, res) => {
     res.json(result);
   } catch (err) {
     res.status(500).json({ error: err?.message || 'Failed to load US startups directory' });
+  }
+});
+
+app.get('/api/cemail/profile', async (_req, res) => {
+  const profile = await storage.getColdEmailProfile();
+  res.json(profile);
+});
+
+app.put('/api/cemail/profile', async (req, res) => {
+  const updated = await storage.updateColdEmailProfile(req.body || {});
+  res.json(updated.coldEmailProfile);
+});
+
+app.get('/api/cemail/search', async (req, res) => {
+  try {
+    const savedProfile = await storage.getColdEmailProfile();
+    const rawLimit = String(req.query.limit || '30').trim().toLowerCase();
+    const limit = rawLimit === 'all' ? 'all' : Number(rawLimit) || 30;
+
+    const result = searchColdEmailsGlobal({
+      q: String(req.query.q || ''),
+      stage: String(req.query.stage || 'all'),
+      industry: String(req.query.industry || 'all'),
+      templateId: String(req.query.templateId || 'small-idea'),
+      profile: savedProfile,
+      page: Number(req.query.page || 1),
+      limit
+    });
+
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err?.message || 'Failed to search cold email templates' });
+  }
+});
+
+app.post('/api/cemail/generate', async (req, res) => {
+  try {
+    const savedProfile = await storage.getColdEmailProfile();
+    const profile = { ...savedProfile, ...(req.body?.profile || {}) };
+    const companyInput = req.body?.company || req.body?.query;
+    const inspectLive = Boolean(req.body?.inspectLive);
+
+    if (!companyInput) {
+      return res.status(400).json({ error: 'Provide either "company" or "query".' });
+    }
+
+    if (inspectLive || typeof companyInput === 'string' || !companyInput.description) {
+      const { company, liveIntel } = await inspectCompanyForColdEmail(companyInput, {
+        httpClient,
+        storage
+      });
+      const generated = generateCompanyColdEmails({ company, profile, liveIntel });
+      return res.json({ ...generated, liveIntel });
+    }
+
+    // Even without live HTTP crawl, check local discovery history for already-known founder emails
+    const { company, liveIntel } = await inspectCompanyForColdEmail(companyInput, {
+      storage
+    });
+    const generated = generateCompanyColdEmails({ company, profile, liveIntel });
+    return res.json({ ...generated, liveIntel });
+  } catch (err) {
+    return res.status(400).json({ error: err?.message || 'Failed to generate cold email' });
   }
 });
 

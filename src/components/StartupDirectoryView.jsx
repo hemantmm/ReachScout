@@ -16,6 +16,7 @@ import {
   Radio,
   RotateCcw,
   Search,
+  Send,
   Sparkles
 } from 'lucide-react';
 import { exportCompaniesToCsv, exportCompaniesToJson } from '../utils/export.js';
@@ -85,7 +86,7 @@ function CompanyLogo({ company }) {
   );
 }
 
-export function StartupDirectoryView({ onDiscoverCompany }) {
+export function StartupDirectoryView({ onDiscoverCompany, onDraftColdEmail }) {
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedStage, setSelectedStage] = useState('all');
@@ -617,14 +618,27 @@ export function StartupDirectoryView({ onDiscoverCompany }) {
                       </td>
 
                       <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => onDiscoverCompany(c)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-600 to-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:from-orange-700 hover:to-rose-700"
-                        >
-                          <MailSearch className="h-3.5 w-3.5" />
-                          Find Emails
-                        </button>
+                        <div className="inline-flex items-center gap-1.5">
+                          {onDraftColdEmail && (
+                            <button
+                              type="button"
+                              onClick={() => onDraftColdEmail(c)}
+                              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+                              title="Generate customized cold email template"
+                            >
+                              <Send className="h-3.5 w-3.5" />
+                              Cold Email
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => onDiscoverCompany(c)}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-600 to-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:from-orange-700 hover:to-rose-700"
+                          >
+                            <MailSearch className="h-3.5 w-3.5" />
+                            Find Emails
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -684,14 +698,26 @@ export function StartupDirectoryView({ onDiscoverCompany }) {
                     <span className="text-[11px] text-slate-400">
                       {c.founded ? `Founded ${c.founded}` : c.stageDetail} · {c.employeeRange}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onDiscoverCompany(c)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-600 to-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:from-orange-700 hover:to-rose-700"
-                    >
-                      <MailSearch className="h-3.5 w-3.5" />
-                      Find Emails
-                    </button>
+                    <div className="inline-flex items-center gap-1.5">
+                      {onDraftColdEmail && (
+                        <button
+                          type="button"
+                          onClick={() => onDraftColdEmail(c)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+                        >
+                          <Send className="h-3.5 w-3.5" />
+                          Cold Email
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onDiscoverCompany(c)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-600 to-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:from-orange-700 hover:to-rose-700"
+                      >
+                        <MailSearch className="h-3.5 w-3.5" />
+                        Find Emails
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
